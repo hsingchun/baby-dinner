@@ -431,6 +431,21 @@
             <li><strong class="text-stone-900">白芝麻粒</strong>：可撒在飯麵上增添香氣。</li>
             <li><strong class="text-stone-900">原味海苔</strong>：或很鹹的海苔拍一拍、適量即可，其他食材盡量維持原味。</li>
           </ul>
+          <p class="text-xs text-amber-950 bg-mustardSoft/80 border border-amber-200 rounded-2xl p-2.5 font-bold leading-relaxed">
+            ✨ 風味加分：如果整體菜色比較簡單，可以考慮加黑芝麻粉（在冰箱）、白芝麻粒，或原味海苔（鹹海苔拍一拍、適量）增添風味！
+          </p>
+        </div>
+
+        <!-- 自煮配菜心法 -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-2">
+          <h2 class="text-sm font-black text-orangeMain flex items-center gap-1.5">
+            <span>🍳</span> 自煮配菜心法
+          </h2>
+          <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4 leading-relaxed font-medium">
+            <li><strong class="text-stone-900">蔬菜三種全加</strong>：冷凍蔬菜（毛豆、玉米、紅蘿蔔切片）基本上全加入，或買一些新鮮蔬菜快速搭配 2～3 種，才不會太單調。</li>
+            <li><strong class="text-stone-900">蛋白質 1 種即可</strong>：不用貪多，挑一種有庫存的蛋白質就好。</li>
+            <li><strong class="text-stone-900">簡單菜色加風味</strong>：整體菜色較單純時，可加黑芝麻粉、白芝麻粒或原味海苔提味。</li>
+          </ul>
         </div>
 
         <!-- 食材保存與排餐心法 -->
@@ -960,18 +975,33 @@
       const starch = pickRandom(availStarches);
       const protein = pickRandom(availProteins);
 
-      // 避免蛋白質與蔬菜同時抽到毛豆
-      let veggiePool = availVeggies;
-      if (protein.id === 'inv_edamame' && availVeggies.length > 1) {
-        const nonEdamame = availVeggies.filter((v) => v.id !== 'inv_edamame');
-        if (nonEdamame.length > 0) veggiePool = nonEdamame;
-      }
-      const veggie = pickRandom(veggiePool);
+      // 若抽到的蛋白質剛好是毛豆，蔬菜區列出其餘有貨的冷凍蔬菜並加上備註
+      const isProteinEdamame = protein.id === 'inv_edamame';
+      const displayVeggies = isProteinEdamame
+        ? availVeggies.filter((v) => v.id !== 'inv_edamame')
+        : availVeggies;
 
-      const comboTitle = `自煮：${starch.name}＋${protein.name}＋${veggie.name}`;
+      const veggieSummary = displayVeggies.length > 0
+        ? displayVeggies.map((v) => v.name).join('、')
+        : '新鮮蔬菜';
+
+      const comboTitle = `自煮：${starch.name}＋${protein.name}＋${veggieSummary}`;
       appState.lastMeal = { id: 'cook_' + starch.id + '_' + protein.id, title: comboTitle };
       saveState();
       updateLastMealUI();
+
+      const veggiesListHtml = displayVeggies.length > 0
+        ? displayVeggies.map((v) => `
+            <div class="flex items-start gap-1.5 text-xs text-stone-700 leading-relaxed">
+              <span class="font-black text-emerald-700 shrink-0">• ${escapeHtml(v.name)}：</span>
+              <span>${escapeHtml(v.tip)}</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-stone-700 leading-relaxed">目前其餘冷凍蔬菜缺貨，建議搭配新鮮蔬菜喔！</p>`;
+
+      const edamameNoteHtml = isProteinEdamame
+        ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-lg">毛豆已列於蛋白質</span>`
+        : '';
 
       container.classList.remove('hidden');
       container.innerHTML = `
@@ -993,13 +1023,29 @@
               <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(starch.tip)}</p>
             </div>
             <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70">
-              <div class="text-xs font-black text-sageMain">🥩 蛋白質：${escapeHtml(protein.name)}</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-sageMain">🥩 蛋白質：${escapeHtml(protein.name)}</span>
+                <span class="text-[10px] font-bold text-sageMain bg-sageSoft px-2 py-0.5 rounded-lg shrink-0">蛋白質 1 種即可</span>
+              </div>
               <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(protein.tip)}</p>
             </div>
-            <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70">
-              <div class="text-xs font-black text-emerald-700">🥦 蔬菜：${escapeHtml(veggie.name)}</div>
-              <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(veggie.tip)}</p>
+            <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-black text-emerald-700">🥦 蔬菜（冷凍有貨全加）</span>
+                ${edamameNoteHtml}
+              </div>
+              <div class="space-y-1 pt-0.5">
+                ${veggiesListHtml}
+              </div>
+              <p class="text-[11px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200/80 rounded-xl p-2 leading-relaxed mt-1.5">
+                💡 蔬菜建議冷凍三種全加，或買一些新鮮蔬菜快速搭配 2～3 種，才不會太單調。
+              </p>
             </div>
+          </div>
+
+          <!-- 風味加分提醒 -->
+          <div class="bg-orangeSoft/80 border border-orangeMain/25 rounded-2xl p-3 text-xs text-orange-950 font-bold leading-relaxed">
+            ✨ 風味加分：如果整體菜色比較簡單，可以考慮加黑芝麻粉（在冰箱）、白芝麻粒，或原味海苔（鹹海苔拍一拍、適量）增添風味！
           </div>
 
           <!-- 庫存防呆提醒 -->
