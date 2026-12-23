@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>大寶餐食神隊友 v2</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Noto Sans TC 與 Inter 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            orangeMain: '#EA580C',
+            orangeSoft: '#FFF3EB',
+            sageMain: '#4F7765',
+            sageSoft: '#EEF5F1',
+            mustardMain: '#D97706',
+            mustardSoft: '#FEF9E7',
+            ink: '#292524',
+            inkMuted: '#57534E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #292524;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col items-center">
+
+  <!-- 主容器（不使用 fixed bottom，完整相容手機與 Google 協作平台 iframe） -->
+  <div class="w-full max-w-md min-h-screen bg-cream flex flex-col relative shadow-sm">
+
+    <!-- 頂部標題列 -->
+    <header class="bg-cream border-b border-stone-200/80 px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 shrink-0 rounded-2xl bg-orangeMain text-white flex items-center justify-center text-lg shadow-sm">🍚</span>
+        <div class="min-w-0">
+          <h1 class="text-lg font-black tracking-tight text-ink leading-tight truncate">大寶餐食神隊友</h1>
+          <p class="text-xs text-inkMuted font-medium truncate">月中備餐防呆・親子共食決策</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 缺貨數量小徽章 -->
+        <button onclick="switchTab('inventory')" id="header-stock-badge" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold active:scale-95 transition">
+          <span>🛒</span>
+          <span id="header-stock-count">0</span>
+        </button>
+        <!-- 同步備份展開按鈕（非 fixed modal，iframe 100% 好按） -->
+        <button onclick="toggleSyncPanel()" id="btn-toggle-sync" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-stone-300 text-ink text-xs font-black shadow-sm active:scale-95 transition">
+          <span>🔄</span>
+          <span>同步備份</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 內嵌式：手機 ↔ 主機 資料同步面板（點擊頂部按鈕展開／收合） -->
+    <section id="sync-panel" class="hidden bg-stone-100/90 border-b border-stone-200 px-4 py-4 space-y-3.5 animate-pop">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-black text-ink flex items-center gap-1.5">
+            <span>🔄</span> 手機 ↔ 主機 資料同步
+          </h2>
+          <p class="text-[11px] text-inkMuted font-medium mt-0.5">手機更新後複製同步碼傳 LINE，主機貼上即可更新</p>
+        </div>
+        <button onclick="toggleSyncPanel(false)" class="px-2.5 py-1 rounded-xl bg-white border border-stone-200 text-xs font-bold text-inkMuted active:scale-95 transition">
+          收合 ✕
+        </button>
+      </div>
+
+      <!-- 區塊 1：匯出（手機傳回主機） -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-black text-orangeMain">1. 匯出資料（手機傳回主機）</h3>
+          <span id="sync-summary-text" class="text-[11px] font-bold text-inkMuted bg-stone-100 px-2 py-0.5 rounded-lg">
+            自訂 0 家・備註 0 筆・缺貨 0 項
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="copySyncCode()" class="py-2.5 px-3 rounded-2xl bg-orangeMain text-white font-black text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+            <span>📋</span> 一鍵複製同步碼
+          </button>
+          <button onclick="downloadSyncFile()" class="py-2.5 px-3 rounded-2xl bg-stone-800 text-white font-bold text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+            <span>💾</span> 下載 .json 備份
+          </button>
+        </div>
+
+        <!-- iframe 手動複製防呆區 -->
+        <div>
+          <button onclick="toggleSyncCodePreview()" id="btn-preview-sync-code" class="text-[11px] font-bold text-inkMuted underline decoration-stone-300 active:opacity-70">
+            若無法一鍵複製，點此展開同步碼手動全選複製 ▾
+          </button>
+          <div id="sync-code-preview-box" class="hidden mt-2 space-y-1.5">
+            <textarea id="sync-export-textarea" readonly rows="3" onclick="this.select()" class="w-full p-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-[11px] font-mono text-stone-700 focus:outline-none focus:border-orangeMain"></textarea>
+            <p class="text-[10px] text-inkMuted">點一下上方文字框即可全選，再按手機或電腦的「複製」。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 區塊 2：匯入（主機接收更新） -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3">
+        <h3 class="text-xs font-black text-sageMain">2. 匯入資料（主機接收更新）</h3>
+
+        <textarea id="sync-import-textarea" rows="3" placeholder="在此貼上從 LINE 收到的同步碼（JSON 格式）..." class="w-full p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-mono text-ink focus:outline-none focus:border-sageMain"></textarea>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="importFromTextarea()" class="py-2.5 px-3 rounded-2xl bg-sageMain text-white font-black text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+            <span>📥</span> 匯入並更新資料
+          </button>
+          <label class="py-2.5 px-3 rounded-2xl bg-sageSoft border border-sageMain/30 text-sageMain font-black text-xs active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer text-center">
+            <span>📂</span> 選 .json 檔匯入
+            <input type="file" id="sync-file-input" accept=".json,application/json" onchange="importFromFile(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- 匯入結果提示區 -->
+        <div id="sync-status-msg" class="hidden rounded-2xl p-3 text-xs font-bold leading-relaxed"></div>
+      </div>
+
+      <!-- 區塊 3：收合式重置選項（需二次確認） -->
+      <div class="bg-white/80 rounded-2xl border border-stone-200/80 overflow-hidden">
+        <button onclick="toggleResetSection()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-bold text-inkMuted">
+          <span>⚠️ 進階維護：重置為初始資料</span>
+          <span id="reset-arrow">▾</span>
+        </button>
+        <div id="reset-section-body" class="hidden px-3.5 pb-3.5 pt-1 border-t border-stone-100 space-y-2">
+          <p class="text-[11px] text-inkMuted leading-relaxed">
+            將清除所有自訂店家、補充備註、缺貨紀錄與上次晚餐紀錄，恢復為媽媽原始筆記狀態。
+          </p>
+          <button onclick="handleResetAllData()" id="btn-reset-all" class="w-full py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-black text-xs active:scale-[0.98] transition">
+            🗑️ 重置全部資料
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頂部 4 分頁導覽列（一般文件流，確保 iframe 內 100% 好按不被裁切） -->
+    <nav class="bg-white border-b border-stone-200/90 px-2.5 py-2.5 sticky top-0 z-30 shadow-sm">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button onclick="switchTab('dinner')" data-nav="dinner" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-orangeSoft text-orangeMain font-black border border-orangeMain/30 transition active:scale-95">
+          <span class="text-lg leading-none">🎲</span>
+          <span class="text-[11px] leading-tight">抽晚餐</span>
+        </button>
+        <button onclick="switchTab('places')" data-nav="places" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95">
+          <span class="text-lg leading-none">🍽️</span>
+          <span class="text-[11px] leading-tight">口袋名單</span>
+        </button>
+        <button onclick="switchTab('inventory')" data-nav="inventory" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95 relative">
+          <span class="text-lg leading-none relative">
+            📦
+            <span id="nav-stock-dot" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </span>
+          <span class="text-[11px] leading-tight">庫存補貨</span>
+        </button>
+        <button onclick="switchTab('guide')" data-nav="guide" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95">
+          <span class="text-lg leading-none">☀️</span>
+          <span class="text-[11px] leading-tight">早餐心法</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 px-4 pt-4 pb-10 space-y-4">
+
+      <!-- ==========================================
+           分頁 1：🎲 抽晚餐
+           ========================================== -->
+      <section id="tab-dinner" class="space-y-4">
+
+        <!-- 條件篩選卡片 -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/70 space-y-3.5">
+
+          <!-- 模式選擇 -->
+          <div>
+            <p class="text-xs font-bold text-inkMuted mb-2">1. 今晚想怎麼準備？</p>
+            <div class="grid grid-cols-3 gap-1.5 bg-stone-100 p-1.5 rounded-2xl">
+              <button onclick="setDinnerMode('all')" data-mode="all" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition bg-white text-ink shadow-sm">
+                全部隨機
+              </button>
+              <button onclick="setDinnerMode('buy')" data-mode="buy" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition text-inkMuted">
+                🛍️ 只抽外食
+              </button>
+              <button onclick="setDinnerMode('cook')" data-mode="cook" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition text-inkMuted">
+                🍳 冷凍自煮
+              </button>
+            </div>
+          </div>
+
+          <!-- 保母家今天吃什麼 -->
+          <div>
+            <p class="text-xs font-bold text-inkMuted mb-2 flex items-center gap-1">
+              <span>👀</span> 2. 保母家今天吃什麼（避開重複主食）：
+            </p>
+            <div class="grid grid-cols-3 gap-1.5" id="avoid-chips">
+              <button onclick="setAvoidFilter('none')" data-filter="none" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-sageMain text-white border-sageMain shadow-sm">
+                無特別限制
+              </button>
+              <button onclick="setAvoidFilter('no-rice')" data-filter="no-rice" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-stone-50 text-inkMuted border-stone-200">
+                今天吃飯<br/><span class="text-[10px] font-medium opacity-80">(避開飯類)</span>
+              </button>
+              <button onclick="setAvoidFilter('no-noodle')" data-filter="no-noodle" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-stone-50 text-inkMuted border-stone-200">
+                今天吃麵<br/><span class="text-[10px] font-medium opacity-80">(避開麵類)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 避開上次抽過的紀錄 -->
+          <div class="bg-mustardSoft/70 border border-amber-200/80 rounded-2xl p-3 space-y-2">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="chk-avoid-last" checked onchange="toggleAvoidLast(this.checked)" class="w-4 h-4 accent-orangeMain rounded" />
+              <span class="text-xs font-bold text-amber-950">避開上次抽過的紀錄</span>
+            </label>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-amber-200/60">
+              <p class="text-xs text-amber-900 font-medium truncate">
+                上次紀錄：<span id="last-meal-display" class="font-bold">尚無紀錄</span>
+              </p>
+              <button onclick="clearLastMeal()" id="btn-clear-last" class="hidden shrink-0 text-xs text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-lg font-bold active:scale-95 transition">
+                清除
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 超大主抽獎按鈕 -->
+        <button onclick="rollDinner()" class="w-full py-4 px-6 rounded-3xl bg-gradient-to-r from-orangeMain to-amber-500 text-white font-black text-lg shadow-lg shadow-orange-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
+          <span class="text-2xl">🎲</span>
+          <span>幫我抽今晚吃什麼！</span>
+        </button>
+
+        <!-- 抽籤結果顯示區 -->
+        <div id="dinner-result-container" class="hidden"></div>
+
+      </section>
+
+      <!-- ==========================================
+           分頁 2：🍽️ 口袋名單（新增／管理親子共食店家）
+           ========================================== -->
+      <section id="tab-places" class="hidden space-y-4">
+
+        <!-- 新增店家展開按鈕與表單 -->
+        <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 overflow-hidden">
+          <button onclick="toggleAddPlaceForm()" class="w-full p-4 bg-orangeSoft/60 flex items-center justify-between text-left active:bg-orangeSoft transition">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-orangeMain text-white flex items-center justify-center font-black text-lg">＋</span>
+              <div>
+                <h2 id="form-toggle-title" class="text-sm font-black text-orangeMain">新增親子共食店家／餐點</h2>
+                <p class="text-xs text-inkMuted">儲存後會自動加入「抽晚餐」的外食隨機池</p>
+              </div>
+            </div>
+            <span id="add-form-arrow" class="text-xs font-bold text-orangeMain px-2 py-1 rounded-lg bg-white border border-orangeMain/20">展開</span>
+          </button>
+
+          <!-- 表單本體 -->
+          <form id="place-form" onsubmit="saveCustomPlace(event)" class="hidden p-4 space-y-3 border-t border-stone-100">
+            <input type="hidden" id="edit-place-id" value="" />
+
+            <div>
+              <label class="block text-xs font-bold text-ink mb-1">店家名稱 <span class="text-red-500">*</span></label>
+              <input type="text" id="input-place-name" required placeholder="例如：小木屋鬆餅、阿婆麵店" class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-medium focus:outline-none focus:border-orangeMain" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-ink mb-1">推薦餐點 <span class="text-red-500">*</span></label>
+              <input type="text" id="input-place-items" required placeholder="例如：清蒸魚、燙青菜、玉米濃湯" class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-medium focus:outline-none focus:border-orangeMain" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-ink mb-1.5">主食類型（供抽籤避開重複用）</label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="place-type" value="rice" checked class="peer sr-only" />
+                  <div class="py-2 text-center rounded-xl border border-stone-200 bg-stone-50 text-xs font-bold text-inkMuted peer-checked:bg-sageMain peer-checked:text-white peer-checked:border-sageMain transition">
+                    飯類
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="place-type" value="noodle" class="peer sr-only" />
+                  <div class="py-2 text-center rounded-xl border border-stone-200 bg-stone-50 text-xs font-bold text-inkMuted peer-checked:bg-sageMain peer-checked:text-white peer-checked:border-sageMain transition">
+                    麵類
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="place-type" value="other" class="peer sr-only" />
+                  <div class="py-2 text-center rounded-xl border border-stone-200 bg-stone-50 text-xs font-bold text-inkMuted peer-checked:bg-sageMain peer-checked:text-white peer-checked:border-sageMain transition">
+                    其他或皆有
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-ink mb-1">防呆提醒或備註（選填）</label>
+              <textarea id="input-place-note" rows="2" placeholder="例如：要過水、少蔬菜回家需補菜、要先抽號" class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-medium focus:outline-none focus:border-orangeMain"></textarea>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button type="submit" class="flex-1 py-3 rounded-2xl bg-orangeMain text-white font-black text-sm shadow-sm active:scale-[0.98] transition">
+                💾 儲存店家
+              </button>
+              <button type="button" onclick="cancelEditPlace()" class="px-4 py-3 rounded-2xl bg-stone-100 text-inkMuted font-bold text-sm active:scale-[0.98] transition">
+                取消
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 店家清單統計 -->
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-black text-ink">全部外食名單（共 <span id="total-places-count">11</span> 家）</h2>
+          <span class="text-xs text-inkMuted font-medium">預設可補備註・自訂可編輯</span>
+        </div>
+
+        <!-- 店家列表容器 -->
+        <div id="places-list-container" class="space-y-3"></div>
+
+      </section>
+
+      <!-- ==========================================
+           分頁 3：📦 庫存補貨
+           ========================================== -->
+      <section id="tab-inventory" class="hidden space-y-4">
+
+        <!-- 頂部醒目標語 -->
+        <div class="bg-sageSoft border border-sageMain/25 rounded-3xl p-4 flex items-start gap-3">
+          <span class="text-2xl leading-none mt-0.5">💡</span>
+          <div>
+            <h2 class="text-sm font-black text-sageMain">「這是最後一份嗎？」</h2>
+            <p class="text-xs text-stone-700 mt-1 leading-relaxed">
+              每次拿食材時檢查庫存，用完就點一下標記缺貨！標記缺貨的食材不會出現在「冷凍自煮」抽籤池裡。
+            </p>
+          </div>
+        </div>
+
+        <!-- 待補貨清單摘要卡片 -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-black text-ink flex items-center gap-1.5">
+              <span>🛒</span> 待補貨清單
+              <span id="restock-count-pill" class="text-xs font-bold px-2 py-0.5 rounded-full bg-stone-100 text-inkMuted">0 項</span>
+            </h2>
+            <button onclick="clearAllOutOfStock()" id="btn-clear-restock" class="hidden text-xs font-bold text-sageMain bg-sageSoft px-3 py-1.5 rounded-xl active:scale-95 transition">
+              一鍵全部補滿
+            </button>
+          </div>
+
+          <div id="restock-summary-list" class="text-sm text-inkMuted bg-stone-50 rounded-2xl p-3.5 border border-stone-100">
+            目前所有常備食材都有貨喔！👍
+          </div>
+
+          <button onclick="copyRestockList()" id="btn-copy-restock" class="hidden w-full py-3.5 rounded-2xl bg-ink text-white font-bold text-sm active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-sm">
+            <span>📋</span> 一鍵複製補貨清單（貼到 LINE）
+          </button>
+        </div>
+
+        <!-- 分區庫存開關列表 -->
+        <div id="inventory-categories" class="space-y-4"></div>
+
+      </section>
+
+      <!-- ==========================================
+           分頁 4：☀️ 早餐心法
+           ========================================== -->
+      <section id="tab-guide" class="hidden space-y-4">
+
+        <!-- 早餐區 -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-black text-ink flex items-center gap-1.5">
+              <span>☀️</span> 大寶早餐清單
+            </h2>
+            <button onclick="rollBreakfast()" class="px-3.5 py-2 rounded-2xl bg-mustardSoft border border-amber-300 text-amber-900 font-bold text-xs active:scale-95 transition flex items-center gap-1 shadow-sm">
+              <span>🎲</span> 隨機抽早餐
+            </button>
+          </div>
+
+          <div id="breakfast-roll-result" class="hidden bg-orangeSoft border-2 border-orangeMain/40 rounded-2xl p-3.5 animate-pop"></div>
+
+          <div id="breakfast-full-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 混合技急救包 -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3">
+          <h2 class="text-base font-black text-ink flex items-center gap-1.5">
+            <span>🚑</span> 混合技急救包（外食補強）
+          </h2>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="selectComboTip('protein')" data-tip="protein" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-orangeMain text-white border-orangeMain shadow-sm">
+              少蛋白質
+            </button>
+            <button onclick="selectComboTip('veggie')" data-tip="veggie" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-stone-50 text-inkMuted border-stone-200">
+              少菜怎麼辦
+            </button>
+            <button onclick="selectComboTip('starch')" data-tip="starch" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-stone-50 text-inkMuted border-stone-200">
+              少澱粉
+            </button>
+          </div>
+          <div id="combo-tip-content" class="bg-mustardSoft/70 border border-amber-200 rounded-2xl p-3.5 text-sm text-stone-800 leading-relaxed font-medium"></div>
+        </div>
+
+        <!-- 食材保存與排餐心法 -->
+        <div class="bg-sageSoft/80 border border-sageMain/25 rounded-3xl p-4 space-y-2">
+          <h2 class="text-sm font-black text-sageMain flex items-center gap-1.5">
+            <span>📌</span> 食材保存與排餐心法
+          </h2>
+          <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4 leading-relaxed font-medium">
+            <li><strong class="text-stone-900">「這是最後一份嗎？」</strong>每次拿某一項食材時檢查庫存，若該次會用完，馬上寫下來（或到庫存頁勾缺貨）補貨。</li>
+            <li>冷凍前處理成方便小量取用的份量。</li>
+            <li>盡量不要連續兩天吃一樣的。</li>
+            <li>決定晚餐前，先看一下保母家今天吃什麼。</li>
+          </ul>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- 全域 Toast 輕提示（取代 alert） -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
+      <div id="toast-text" class="bg-ink text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg whitespace-nowrap"></div>
+    </div>
+
+  </div>
+
+  <!-- 核心應用程式邏輯 -->
+  <script>
+    // =========================================================================
+    // 1. 核准資料清單（100% 忠實還原使用者筆記）
+    // =========================================================================
+
+    const DEFAULT_TAKEOUTS = [
+      {
+        id: 'buy_familymart',
+        name: '全家',
+        items: '健康便當',
+        type: 'rice',
+        reminder: '有分上下層的那種，下層白飯很多，可以當餐分給大寶吃，或者分好份量冷凍起來備用。',
+        missing: null
+      },
+      {
+        id: 'buy_duanchunzhen',
+        name: '段純貞',
+        items: '清燉牛肉麵、燙青菜',
+        type: 'noodle',
+        reminder: '',
+        missing: null
+      },
+      {
+        id: 'buy_guanxin',
+        name: '關新路麵店',
+        items: '干絲、燙青菜、青菜豆腐湯、紅燒牛肉麵（需過水）、白飯',
+        type: 'noodle',
+        reminder: '點紅燒牛肉麵記得過水。',
+        missing: null
+      },
+      {
+        id: 'buy_company',
+        name: '公司',
+        items: '鱸魚湯、燙青菜、健康便當',
+        type: 'rice',
+        reminder: '',
+        missing: null
+      },
+      {
+        id: 'buy_sushiro',
+        name: '壽司郎',
+        items: '壽司等餐點',
+        type: 'rice',
+        reminder: '【必提醒】記得先抽號、過號前報到、帶寶寶集點卡。',
+        missing: null
+      },
+      {
+        id: 'buy_meimei',
+        name: '美美自助餐',
+        items: '自助餐菜色',
+        type: 'rice',
+        reminder: '位置在愛華火鍋旁邊；便當菜過熱水並確認軟硬度，太硬就直接用鍋子再水煮過。',
+        missing: null
+      },
+      {
+        id: 'buy_jianghao',
+        name: '講好的味道',
+        items: '蒸蛋湯、燙青菜',
+        type: 'other',
+        reminder: '若少澱粉可搭配混合技（買鮪魚御飯糰或回家煮原味麵）。',
+        missing: 'starch'
+      },
+      {
+        id: 'buy_ivy',
+        name: '艾薇',
+        items: '雞肉或海鮮湯河粉',
+        type: 'noodle',
+        reminder: '可分給大寶吃，但少了蔬菜，須搭配混合技回家川燙青菜。',
+        missing: 'veggie'
+      },
+      {
+        id: 'buy_malasang',
+        name: '馬拉桑',
+        items: '干貝蝦仁炒烏龍麵、絲瓜蛤蠣',
+        type: 'noodle',
+        reminder: '',
+        missing: null
+      },
+      {
+        id: 'buy_wuwei',
+        name: '武味小館',
+        items: '原盅牛肉麵、蝦仁餛飩麵',
+        type: 'noodle',
+        reminder: '',
+        missing: 'veggie'
+      },
+      {
+        id: 'buy_pxmart',
+        name: '全聯',
+        items: '干絲',
+        type: 'other',
+        reminder: '適合當配菜或搭配家中常備澱粉與蔬菜。',
+        missing: 'starch'
+      }
+    ];
+
+    const TYPE_LABELS = {
+      rice: '飯類',
+      noodle: '麵類',
+      other: '其他／皆有'
+    };
+
+    // 冷凍常備：蛋白質（7項）
+    const PROTEINS = [
+      { id: 'inv_shrimp', name: '蝦子', tip: '水滾 6 分鐘，須加些許鹽、剝殼去蝦腸，一次約 3 隻。' },
+      { id: 'inv_edamame', name: '毛豆', tip: '水滾 6 分鐘。' },
+      { id: 'inv_meat', name: '分裝好的肉片', tip: '下鍋煮熟即可。' },
+      { id: 'inv_seabass', name: '鱸魚片', tip: '須加些許鹽。' },
+      { id: 'inv_boiled_egg', name: '水煮蛋', tip: '水煮 9 分鐘（全熟），冰冰箱兩天內吃完。' },
+      { id: 'inv_fried_egg', name: 'ＸＸ煎蛋', tip: '平底鍋煎熟。' },
+      { id: 'inv_salmon', name: '鮭魚', tip: '【必提醒】冷凍拿出來連同袋子流水退冰（只退要吃的一塊喔！），丁丁鍋兩面各微波 3 分鐘，無需額外調味。' }
+    ];
+
+    // 冷凍常備：蔬菜（3項）
+    const VEGGIES = [
+      { id: 'inv_edamame', name: '毛豆（菜）', tip: '水滾 6 分鐘。' },
+      { id: 'inv_corn', name: '玉米', tip: '直接微波。' },
+      { id: 'inv_carrot', name: '紅蘿蔔切片', tip: '水滾，或加水微波 2 分鐘。' }
+    ];
+
+    // 冷凍常備：澱粉（4項）
+    const STARCHES = [
+      { id: 'inv_porridge', name: '寶寶粥、燉飯', type: 'rice', tip: '冷凍加熱即可（每次先分裝小塊再冷凍備貨）。' },
+      { id: 'inv_plain_noodle', name: '各種原味麵', type: 'noodle', tip: '火爐下鍋，看包裝決定煮多久，通常可跟其他菜或蛋白質一起煮。【必提醒】煮的時候要顧火，有澱粉容易冒泡泡滾出來。' },
+      { id: 'inv_udon', name: '南僑讚岐烏龍麵', type: 'noodle', tip: '冷凍只要煮 1 分半，也可以微波，寶寶份量一次半包。' },
+      { id: 'inv_frozen_rice', name: '全家上下層便當冷凍白飯', type: 'rice', tip: '下層白飯很多，分好份量冷凍備用。' }
+    ];
+
+    // 其他常備（3項）
+    const EXTRAS = [
+      { id: 'inv_black_sesame', name: '黑芝麻粉（在冰箱）' },
+      { id: 'inv_white_sesame', name: '白芝麻粒' },
+      { id: 'inv_seaweed', name: '原味海苔（或很鹹的海苔拍一拍、適量、其他食材盡量原味）' }
+    ];
+
+    // 早餐（3項）
+    const BREAKFAST_LIST = [
+      { name: '饅頭、麵包', tip: '可加上花生醬或起司（一般起司）。' },
+      { name: '水煮蛋、煎蛋', tip: '水煮蛋水煮 9 分鐘全熟（冰冰箱兩天內吃完）。' },
+      { name: '阿寶炒麵', tip: '【必提醒】一定要過水（自己帶水、跟店家要盤子），搭配煎餃內餡。' }
+    ];
+
+    // 庫存分區清單
+    const INVENTORY_SECTIONS = [
+      { key: 'protein', title: '🥩 蛋白質（冷凍常備）', items: PROTEINS },
+      { key: 'veggie', title: '🥦 蔬菜（冷凍常備）', items: VEGGIES },
+      { key: 'starch', title: '🍚 澱粉（冷凍常備）', items: STARCHES },
+      { key: 'extra', title: '🧂 其他常備', items: EXTRAS }
+    ];
+
+    // 混合技急救包
+    const COMBO_TIPS = {
+      protein: {
+        title: '少蛋白質怎麼辦？',
+        text: '回家川燙蝦子（水滾 6 分鐘，須加些許鹽、剝殼去蝦腸，一次約 3 隻）。'
+      },
+      veggie: {
+        title: '少菜怎麼辦？',
+        text: '回家川燙青菜，或便當菜過熱水（確認軟硬度，太硬就直接用鍋子再水煮過）。'
+      },
+      starch: {
+        title: '少澱粉怎麼辦？',
+        text: '買鮪魚御飯糰（主要吃飯的部分）或回家煮原味麵（用清淡的湯下去煮會比較好吃）。'
+      }
+    };
+
+    // =========================================================================
+    // 2. 狀態管理與 localStorage 持久化
+    // =========================================================================
+    const STORAGE_KEY = 'toddler_meal_helper_v2';
+
+    let appState = {
+      outOfStock: [],     // 缺貨品項 ID 陣列
+      lastMeal: null,     // { id, title }
+      avoidLast: true,    // 是否避開上次抽過的紀錄
+      customPlaces: [],   // 使用者自訂店家陣列
+      defaultNotes: {}    // 預設店家的使用者補充備註 { placeId: "備註內容" }
+    };
+
+    let dinnerMode = 'all';       // 'all' | 'buy' | 'cook'
+    let avoidFilter = 'none';     // 'none' | 'no-rice' | 'no-noodle'
+    let currentRollResult = null;
+    let confirmDeleteId = null;   // 兩段式刪除確認（不使用 confirm()）
+    let confirmResetStep = false; // 兩段式重置確認（不使用 confirm()）
+    let toastTimer = null;
+// ... existing code ... -->
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('寫入儲存資料失敗:', e);
+      }
+      updateSyncSummary();
+    }
+
+    // iframe 安全複製工具（先試 navigator.clipboard，失敗則自動 fallback 至 execCommand）
+    function safeCopyText(text, onSuccess, onFail) {
+      const fallbackCopy = () => {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          textarea.setSelectionRange(0, 999999);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            if (onSuccess) onSuccess();
+          } else if (onFail) {
+            onFail();
+          }
+        } catch (err) {
+          if (onFail) onFail();
+        }
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(() => {
+          if (onSuccess) onSuccess();
+        }).catch(() => {
+          fallbackCopy();
+        });
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // =========================================================================
+    // 2.5 手機 ↔ 主機 資料同步備份邏輯
+    // =========================================================================
+    function toggleSyncPanel(forceOpen = null) {
+      const panel = document.getElementById('sync-panel');
+      const isHidden = panel.classList.contains('hidden');
+      const shouldOpen = forceOpen !== null ? forceOpen : isHidden;
+
+      if (shouldOpen) {
+        updateSyncSummary();
+        panel.classList.remove('hidden');
+        confirmResetStep = false;
+        updateResetButtonUI();
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function getSyncPayloadString() {
+      const payload = {
+        app: 'toddler_meal_helper',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data: {
+          outOfStock: appState.outOfStock,
+          lastMeal: appState.lastMeal,
+          avoidLast: appState.avoidLast,
+          customPlaces: appState.customPlaces,
+          defaultNotes: appState.defaultNotes
+        }
+      };
+      return JSON.stringify(payload);
+    }
+
+    function updateSyncSummary() {
+      const summaryEl = document.getElementById('sync-summary-text');
+      if (!summaryEl) return;
+      const customCount = appState.customPlaces.length;
+      const noteCount = Object.keys(appState.defaultNotes).length;
+      const stockCount = appState.outOfStock.length;
+      summaryEl.textContent = `自訂 ${customCount} 家・備註 ${noteCount} 筆・缺貨 ${stockCount} 項`;
+
+      const previewBox = document.getElementById('sync-code-preview-box');
+      const exportArea = document.getElementById('sync-export-textarea');
+      if (previewBox && !previewBox.classList.contains('hidden') && exportArea) {
+        exportArea.value = getSyncPayloadString();
+      }
+    }
+
+    function copySyncCode() {
+      const code = getSyncPayloadString();
+      const exportArea = document.getElementById('sync-export-textarea');
+      if (exportArea) exportArea.value = code;
+
+      safeCopyText(
+        code,
+        () => showToast('📋 已複製同步碼！可直接貼到 LINE 傳回主機'),
+        () => {
+          toggleSyncCodePreview(true);
+          showToast('已展開同步碼，請點選文字框手動複製');
+        }
+      );
+    }
+
+    function toggleSyncCodePreview(forceOpen = null) {
+      const box = document.getElementById('sync-code-preview-box');
+      const exportArea = document.getElementById('sync-export-textarea');
+      const isHidden = box.classList.contains('hidden');
+      const shouldOpen = forceOpen !== null ? forceOpen : isHidden;
+
+      if (shouldOpen) {
+        exportArea.value = getSyncPayloadString();
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function downloadSyncFile() {
+      try {
+        const code = getSyncPayloadString();
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const filename = `大寶餐食備份_${yyyy}-${mm}-${dd}.json`;
+
+        const blob = new Blob([code], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`💾 已下載 ${filename}`);
+      } catch (err) {
+        showToast('下載失敗，建議改用「一鍵複製同步碼」');
+      }
+    }
+
+    function showSyncStatus(isSuccess, message) {
+      const el = document.getElementById('sync-status-msg');
+      el.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-red-50', 'border-red-200', 'text-red-800', 'border');
+      if (isSuccess) {
+        el.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-800');
+      } else {
+        el.classList.add('bg-red-50', 'border', 'border-red-200', 'text-red-800');
+      }
+      el.textContent = message;
+    }
+
+    function applyImportedData(rawText) {
+      if (!rawText || !rawText.trim()) {
+        showSyncStatus(false, '⚠️ 請先貼上同步碼或選擇 .json 檔案。');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(rawText.trim());
+        const data = parsed && parsed.app === 'toddler_meal_helper' && parsed.data ? parsed.data : parsed;
+
+        const isValid =
+          data &&
+          typeof data === 'object' &&
+          Array.isArray(data.outOfStock) &&
+          Array.isArray(data.customPlaces) &&
+          data.defaultNotes &&
+          typeof data.defaultNotes === 'object';
+
+        if (!isValid) {
+          showSyncStatus(false, '❌ 格式不正確：這不是「大寶餐食神隊友」的有效同步碼，請確認是否有完整複製喔！');
+          return;
+        }
+
+        appState.outOfStock = data.outOfStock;
+        appState.lastMeal = data.lastMeal || null;
+        appState.avoidLast = typeof data.avoidLast === 'boolean' ? data.avoidLast : true;
+        appState.customPlaces = data.customPlaces;
+        appState.defaultNotes = data.defaultNotes;
+
+        saveState();
+        updateLastMealUI();
+        renderPlacesList();
+        renderInventory();
+
+        const msg = `✅ 同步成功！已更新：自訂店家 ${appState.customPlaces.length} 家、補充備註 ${Object.keys(appState.defaultNotes).length} 筆、缺貨食材 ${appState.outOfStock.length} 項。`;
+        showSyncStatus(true, msg);
+        showToast('✅ 資料已同步更新！');
+      } catch (err) {
+        showSyncStatus(false, '❌ 讀取失敗：同步碼格式有誤或複製不完整，請重新複製一次。');
+      }
+    }
+
+    function importFromTextarea() {
+      const textarea = document.getElementById('sync-import-textarea');
+      applyImportedData(textarea.value);
+    }
+
+    function importFromFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        document.getElementById('sync-import-textarea').value = text;
+        applyImportedData(text);
+        event.target.value = '';
+      };
+      reader.onerror = () => {
+        showSyncStatus(false, '❌ 讀取檔案失敗，請重試。');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function toggleResetSection() {
+      const body = document.getElementById('reset-section-body');
+      const arrow = document.getElementById('reset-arrow');
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        body.classList.remove('hidden');
+        arrow.textContent = '▴';
+      } else {
+        body.classList.add('hidden');
+        arrow.textContent = '▾';
+        confirmResetStep = false;
+        updateResetButtonUI();
+      }
+    }
+
+    function updateResetButtonUI() {
+      const btn = document.getElementById('btn-reset-all');
+      if (!btn) return;
+      if (confirmResetStep) {
+        btn.className = 'w-full py-2.5 rounded-xl bg-red-600 text-white font-black text-xs active:scale-[0.98] transition';
+        btn.textContent = '⚠️ 確定要清空並恢復初始資料？（再按一次確認）';
+      } else {
+        btn.className = 'w-full py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-black text-xs active:scale-[0.98] transition';
+        btn.textContent = '🗑️ 重置全部資料';
+      }
+    }
+
+    function handleResetAllData() {
+      if (!confirmResetStep) {
+        confirmResetStep = true;
+        updateResetButtonUI();
+        return;
+      }
+      appState = {
+        outOfStock: [],
+        lastMeal: null,
+        avoidLast: true,
+        customPlaces: [],
+        defaultNotes: {}
+      };
+      confirmResetStep = false;
+      saveState();
+      updateLastMealUI();
+      renderPlacesList();
+      renderInventory();
+      updateResetButtonUI();
+      showSyncStatus(true, '✅ 已重置為初始預設資料。');
+      showToast('已恢復為初始資料');
+    }
+// ... existing code ... -->
+    function copyRestockList() {
+      const names = getOutOfStockNames();
+      if (names.length === 0) return;
+
+      const textToCopy = `🛒 大寶餐食待補貨清單：\n${names.map(n => `- ${n}`).join('\n')}`;
+      safeCopyText(
+        textToCopy,
+        () => showToast('📋 已複製補貨清單！可直接貼到 LINE'),
+        () => showToast('複製失敗，請手動截圖清單')
+      );
+    }
+// ... existing code ... -->
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateSyncSummary();
+      updateLastMealUI();
+      renderPlacesList();
+      renderInventory();
+      renderBreakfastList();
+      selectComboTip('protein');
+    });
+  </script>
+</body>
+</html>
