@@ -1,6 +1,3 @@
-可以直接把以下內容複製，在 GitHub 專案頁面點選 **Add file → Create new file**，檔名輸入 `README.md` 後貼上並按下 **Commit changes** 即可。
-
-```markdown
 # 🍱 大寶餐食神隊友 (Baby Dinner Helper)
 
 專為手機單手操作設計的單檔互動網頁，幫助爸爸快速決定大寶的晚餐與早餐、管理冷凍常備食材庫存，並自動跳出備餐與外食防呆提醒，減少日常備餐的決策疲勞。
