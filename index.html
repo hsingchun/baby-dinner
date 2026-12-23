@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>大寶餐食神隊友 v2</title>
+  <title>大寶餐食神隊友</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Noto Sans TC 與 Inter 字體 -->
@@ -46,13 +46,13 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .animate-pop {
-      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col items-center">
 
-  <!-- 主容器（不使用 fixed bottom，完整相容手機與 Google 協作平台 iframe） -->
+  <!-- 主容器（不使用 fixed bottom，完整相容 iPhone Safari、手機 Preview 與 iframe） -->
   <div class="w-full max-w-md min-h-screen bg-cream flex flex-col relative shadow-sm">
 
     <!-- 頂部標題列 -->
@@ -66,20 +66,20 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <!-- 缺貨數量小徽章 -->
-        <button onclick="switchTab('inventory')" id="header-stock-badge" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold active:scale-95 transition">
+        <button type="button" onclick="switchTab('inventory')" id="header-stock-badge" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold active:scale-95 transition">
           <span>🛒</span>
           <span id="header-stock-count">0</span>
         </button>
-        <!-- 同步備份展開按鈕（非 fixed modal，iframe 100% 好按） -->
-        <button onclick="toggleSyncPanel()" id="btn-toggle-sync" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-stone-300 text-ink text-xs font-black shadow-sm active:scale-95 transition">
+        <!-- 同步備份展開按鈕 -->
+        <button type="button" onclick="toggleSyncPanel()" id="btn-toggle-sync" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-stone-300 text-ink text-xs font-black shadow-sm active:scale-95 transition">
           <span>🔄</span>
           <span>同步備份</span>
         </button>
       </div>
     </header>
 
-    <!-- 內嵌式：手機 ↔ 主機 資料同步面板（點擊頂部按鈕展開／收合） -->
-    <section id="sync-panel" class="hidden bg-stone-100/90 border-b border-stone-200 px-4 py-4 space-y-3.5 animate-pop">
+    <!-- 內嵌式：手機 ↔ 主機 資料同步面板 -->
+    <section id="sync-panel" class="hidden bg-stone-100/95 border-b border-stone-200 px-4 py-4 space-y-3.5 animate-pop">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-sm font-black text-ink flex items-center gap-1.5">
@@ -87,14 +87,14 @@
           </h2>
           <p class="text-[11px] text-inkMuted font-medium mt-0.5">手機更新後複製同步碼傳 LINE，主機貼上即可更新</p>
         </div>
-        <button onclick="toggleSyncPanel(false)" class="px-2.5 py-1 rounded-xl bg-white border border-stone-200 text-xs font-bold text-inkMuted active:scale-95 transition">
+        <button type="button" onclick="toggleSyncPanel(false)" class="px-2.5 py-1 rounded-xl bg-white border border-stone-200 text-xs font-bold text-inkMuted active:scale-95 transition">
           收合 ✕
         </button>
       </div>
 
-      <!-- 區塊 1：匯出（手機傳回主機） -->
+      <!-- 區塊 1：匯出 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <h3 class="text-xs font-black text-orangeMain">1. 匯出資料（手機傳回主機）</h3>
           <span id="sync-summary-text" class="text-[11px] font-bold text-inkMuted bg-stone-100 px-2 py-0.5 rounded-lg">
             自訂 0 家・備註 0 筆・缺貨 0 項
@@ -102,17 +102,17 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="copySyncCode()" class="py-2.5 px-3 rounded-2xl bg-orangeMain text-white font-black text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-            <span>📋</span> 一鍵複製同步碼
+          <button type="button" onclick="copySyncCode()" class="py-2.5 px-3 rounded-2xl bg-orangeMain text-white font-black text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+            <span>📋</span> 複製同步碼
           </button>
-          <button onclick="downloadSyncFile()" class="py-2.5 px-3 rounded-2xl bg-stone-800 text-white font-bold text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-            <span>💾</span> 下載 .json 備份
+          <button type="button" onclick="downloadSyncFile()" class="py-2.5 px-3 rounded-2xl bg-stone-800 text-white font-bold text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+            <span>💾</span> 下載 .json 備份檔
           </button>
         </div>
 
-        <!-- iframe 手動複製防呆區 -->
+        <!-- 手動複製防呆區 -->
         <div>
-          <button onclick="toggleSyncCodePreview()" id="btn-preview-sync-code" class="text-[11px] font-bold text-inkMuted underline decoration-stone-300 active:opacity-70">
+          <button type="button" onclick="toggleSyncCodePreview()" class="text-[11px] font-bold text-inkMuted underline decoration-stone-300 active:opacity-70">
             若無法一鍵複製，點此展開同步碼手動全選複製 ▾
           </button>
           <div id="sync-code-preview-box" class="hidden mt-2 space-y-1.5">
@@ -122,14 +122,14 @@
         </div>
       </div>
 
-      <!-- 區塊 2：匯入（主機接收更新） -->
+      <!-- 區塊 2：匯入 -->
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-3">
         <h3 class="text-xs font-black text-sageMain">2. 匯入資料（主機接收更新）</h3>
 
         <textarea id="sync-import-textarea" rows="3" placeholder="在此貼上從 LINE 收到的同步碼（JSON 格式）..." class="w-full p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-mono text-ink focus:outline-none focus:border-sageMain"></textarea>
 
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="importFromTextarea()" class="py-2.5 px-3 rounded-2xl bg-sageMain text-white font-black text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+          <button type="button" onclick="importFromTextarea()" class="py-2.5 px-3 rounded-2xl bg-sageMain text-white font-black text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5">
             <span>📥</span> 匯入並更新資料
           </button>
           <label class="py-2.5 px-3 rounded-2xl bg-sageSoft border border-sageMain/30 text-sageMain font-black text-xs active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer text-center">
@@ -138,13 +138,12 @@
           </label>
         </div>
 
-        <!-- 匯入結果提示區 -->
         <div id="sync-status-msg" class="hidden rounded-2xl p-3 text-xs font-bold leading-relaxed"></div>
       </div>
 
-      <!-- 區塊 3：收合式重置選項（需二次確認） -->
+      <!-- 區塊 3：收合式重置 -->
       <div class="bg-white/80 rounded-2xl border border-stone-200/80 overflow-hidden">
-        <button onclick="toggleResetSection()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-bold text-inkMuted">
+        <button type="button" onclick="toggleResetSection()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-bold text-inkMuted">
           <span>⚠️ 進階維護：重置為初始資料</span>
           <span id="reset-arrow">▾</span>
         </button>
@@ -152,32 +151,32 @@
           <p class="text-[11px] text-inkMuted leading-relaxed">
             將清除所有自訂店家、補充備註、缺貨紀錄與上次晚餐紀錄，恢復為媽媽原始筆記狀態。
           </p>
-          <button onclick="handleResetAllData()" id="btn-reset-all" class="w-full py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-black text-xs active:scale-[0.98] transition">
+          <button type="button" onclick="handleResetAllData()" id="btn-reset-all" class="w-full py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-black text-xs active:scale-[0.98] transition">
             🗑️ 重置全部資料
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 頂部 4 分頁導覽列（一般文件流，確保 iframe 內 100% 好按不被裁切） -->
+    <!-- 頂部 4 分頁導覽列 -->
     <nav class="bg-white border-b border-stone-200/90 px-2.5 py-2.5 sticky top-0 z-30 shadow-sm">
       <div class="grid grid-cols-4 gap-1.5">
-        <button onclick="switchTab('dinner')" data-nav="dinner" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-orangeSoft text-orangeMain font-black border border-orangeMain/30 transition active:scale-95">
+        <button type="button" onclick="switchTab('dinner')" data-nav="dinner" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-orangeSoft text-orangeMain font-black border border-orangeMain/30 transition active:scale-95">
           <span class="text-lg leading-none">🎲</span>
           <span class="text-[11px] leading-tight">抽晚餐</span>
         </button>
-        <button onclick="switchTab('places')" data-nav="places" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95">
+        <button type="button" onclick="switchTab('places')" data-nav="places" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95">
           <span class="text-lg leading-none">🍽️</span>
           <span class="text-[11px] leading-tight">口袋名單</span>
         </button>
-        <button onclick="switchTab('inventory')" data-nav="inventory" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95 relative">
+        <button type="button" onclick="switchTab('inventory')" data-nav="inventory" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95 relative">
           <span class="text-lg leading-none relative">
             📦
             <span id="nav-stock-dot" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
           </span>
           <span class="text-[11px] leading-tight">庫存補貨</span>
         </button>
-        <button onclick="switchTab('guide')" data-nav="guide" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95">
+        <button type="button" onclick="switchTab('guide')" data-nav="guide" class="nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95">
           <span class="text-lg leading-none">☀️</span>
           <span class="text-[11px] leading-tight">早餐心法</span>
         </button>
@@ -199,32 +198,32 @@
           <div>
             <p class="text-xs font-bold text-inkMuted mb-2">1. 今晚想怎麼準備？</p>
             <div class="grid grid-cols-3 gap-1.5 bg-stone-100 p-1.5 rounded-2xl">
-              <button onclick="setDinnerMode('all')" data-mode="all" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition bg-white text-ink shadow-sm">
-                全部隨機
+              <button type="button" onclick="setDinnerMode('all')" data-mode="all" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition bg-white text-ink shadow-sm">
+                都可以
               </button>
-              <button onclick="setDinnerMode('buy')" data-mode="buy" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition text-inkMuted">
+              <button type="button" onclick="setDinnerMode('buy')" data-mode="buy" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition text-inkMuted">
                 🛍️ 只抽外食
               </button>
-              <button onclick="setDinnerMode('cook')" data-mode="cook" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition text-inkMuted">
-                🍳 冷凍自煮
+              <button type="button" onclick="setDinnerMode('cook')" data-mode="cook" class="mode-btn py-2.5 rounded-xl text-xs font-bold transition text-inkMuted">
+                🍳 只抽自煮
               </button>
             </div>
           </div>
 
-          <!-- 保母家今天吃什麼 -->
+          <!-- 保母今天吃什麼 / 今天想避開 -->
           <div>
             <p class="text-xs font-bold text-inkMuted mb-2 flex items-center gap-1">
-              <span>👀</span> 2. 保母家今天吃什麼（避開重複主食）：
+              <span>👀</span> 2. 保母今天吃什麼 / 今天想避開：
             </p>
             <div class="grid grid-cols-3 gap-1.5" id="avoid-chips">
-              <button onclick="setAvoidFilter('none')" data-filter="none" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-sageMain text-white border-sageMain shadow-sm">
-                無特別限制
+              <button type="button" onclick="setAvoidFilter('none')" data-filter="none" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-sageMain text-white border-sageMain shadow-sm">
+                不限
               </button>
-              <button onclick="setAvoidFilter('no-rice')" data-filter="no-rice" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-stone-50 text-inkMuted border-stone-200">
-                今天吃飯<br/><span class="text-[10px] font-medium opacity-80">(避開飯類)</span>
+              <button type="button" onclick="setAvoidFilter('no-noodle')" data-filter="no-noodle" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-stone-50 text-inkMuted border-stone-200">
+                避開麵類
               </button>
-              <button onclick="setAvoidFilter('no-noodle')" data-filter="no-noodle" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-stone-50 text-inkMuted border-stone-200">
-                今天吃麵<br/><span class="text-[10px] font-medium opacity-80">(避開麵類)</span>
+              <button type="button" onclick="setAvoidFilter('no-rice')" data-filter="no-rice" class="avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-stone-50 text-inkMuted border-stone-200">
+                避開飯類
               </button>
             </div>
           </div>
@@ -233,21 +232,21 @@
           <div class="bg-mustardSoft/70 border border-amber-200/80 rounded-2xl p-3 space-y-2">
             <label class="flex items-center gap-2.5 cursor-pointer select-none">
               <input type="checkbox" id="chk-avoid-last" checked onchange="toggleAvoidLast(this.checked)" class="w-4 h-4 accent-orangeMain rounded" />
-              <span class="text-xs font-bold text-amber-950">避開上次抽過的紀錄</span>
+              <span class="text-xs font-bold text-amber-950">盡量避開上次吃過的晚餐</span>
             </label>
             <div class="flex items-center justify-between gap-2 pt-1 border-t border-amber-200/60">
               <p class="text-xs text-amber-900 font-medium truncate">
-                上次紀錄：<span id="last-meal-display" class="font-bold">尚無紀錄</span>
+                上次吃過：<span id="last-meal-display" class="font-bold">尚無紀錄</span>
               </p>
-              <button onclick="clearLastMeal()" id="btn-clear-last" class="hidden shrink-0 text-xs text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-lg font-bold active:scale-95 transition">
+              <button type="button" onclick="clearLastMeal()" id="btn-clear-last" class="hidden shrink-0 text-xs text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-lg font-bold active:scale-95 transition">
                 清除
               </button>
             </div>
           </div>
         </div>
 
-        <!-- 超大主抽獎按鈕 -->
-        <button onclick="rollDinner()" class="w-full py-4 px-6 rounded-3xl bg-gradient-to-r from-orangeMain to-amber-500 text-white font-black text-lg shadow-lg shadow-orange-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
+        <!-- 主抽獎按鈕 -->
+        <button type="button" onclick="rollDinner()" class="w-full py-4 px-6 rounded-3xl bg-gradient-to-r from-orangeMain to-amber-500 text-white font-black text-lg shadow-lg shadow-orange-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
           <span class="text-2xl">🎲</span>
           <span>幫我抽今晚吃什麼！</span>
         </button>
@@ -258,18 +257,18 @@
       </section>
 
       <!-- ==========================================
-           分頁 2：🍽️ 口袋名單（新增／管理親子共食店家）
+           分頁 2：🍽️ 口袋名單
            ========================================== -->
       <section id="tab-places" class="hidden space-y-4">
 
         <!-- 新增店家展開按鈕與表單 -->
         <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 overflow-hidden">
-          <button onclick="toggleAddPlaceForm()" class="w-full p-4 bg-orangeSoft/60 flex items-center justify-between text-left active:bg-orangeSoft transition">
+          <button type="button" onclick="toggleAddPlaceForm()" class="w-full p-4 bg-orangeSoft/60 flex items-center justify-between text-left active:bg-orangeSoft transition">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-orangeMain text-white flex items-center justify-center font-black text-lg">＋</span>
               <div>
                 <h2 id="form-toggle-title" class="text-sm font-black text-orangeMain">新增親子共食店家／餐點</h2>
-                <p class="text-xs text-inkMuted">儲存後會自動加入「抽晚餐」的外食隨機池</p>
+                <p class="text-xs text-inkMuted">儲存後會立刻加入「抽晚餐」的外食隨機池</p>
               </div>
             </div>
             <span id="add-form-arrow" class="text-xs font-bold text-orangeMain px-2 py-1 rounded-lg bg-white border border-orangeMain/20">展開</span>
@@ -307,7 +306,7 @@
                 <label class="cursor-pointer">
                   <input type="radio" name="place-type" value="other" class="peer sr-only" />
                   <div class="py-2 text-center rounded-xl border border-stone-200 bg-stone-50 text-xs font-bold text-inkMuted peer-checked:bg-sageMain peer-checked:text-white peer-checked:border-sageMain transition">
-                    其他或皆有
+                    其他
                   </div>
                 </label>
               </div>
@@ -351,7 +350,7 @@
           <div>
             <h2 class="text-sm font-black text-sageMain">「這是最後一份嗎？」</h2>
             <p class="text-xs text-stone-700 mt-1 leading-relaxed">
-              每次拿食材時檢查庫存，用完就點一下標記缺貨！標記缺貨的食材不會出現在「冷凍自煮」抽籤池裡。
+              每次拿食材時檢查庫存，用完就點一下標記缺貨！標記缺貨的食材不會出現在「只抽自煮」的隨機池裡。
             </p>
           </div>
         </div>
@@ -363,7 +362,7 @@
               <span>🛒</span> 待補貨清單
               <span id="restock-count-pill" class="text-xs font-bold px-2 py-0.5 rounded-full bg-stone-100 text-inkMuted">0 項</span>
             </h2>
-            <button onclick="clearAllOutOfStock()" id="btn-clear-restock" class="hidden text-xs font-bold text-sageMain bg-sageSoft px-3 py-1.5 rounded-xl active:scale-95 transition">
+            <button type="button" onclick="clearAllOutOfStock()" id="btn-clear-restock" class="hidden text-xs font-bold text-sageMain bg-sageSoft px-3 py-1.5 rounded-xl active:scale-95 transition">
               一鍵全部補滿
             </button>
           </div>
@@ -372,8 +371,8 @@
             目前所有常備食材都有貨喔！👍
           </div>
 
-          <button onclick="copyRestockList()" id="btn-copy-restock" class="hidden w-full py-3.5 rounded-2xl bg-ink text-white font-bold text-sm active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-sm">
-            <span>📋</span> 一鍵複製補貨清單（貼到 LINE）
+          <button type="button" onclick="copyRestockList()" id="btn-copy-restock" class="hidden w-full py-3.5 rounded-2xl bg-ink text-white font-bold text-sm active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-sm">
+            <span>📋</span> 複製缺貨補貨清單（貼到 LINE）
           </button>
         </div>
 
@@ -393,7 +392,7 @@
             <h2 class="text-base font-black text-ink flex items-center gap-1.5">
               <span>☀️</span> 大寶早餐清單
             </h2>
-            <button onclick="rollBreakfast()" class="px-3.5 py-2 rounded-2xl bg-mustardSoft border border-amber-300 text-amber-900 font-bold text-xs active:scale-95 transition flex items-center gap-1 shadow-sm">
+            <button type="button" onclick="rollBreakfast()" class="px-3.5 py-2 rounded-2xl bg-mustardSoft border border-amber-300 text-amber-900 font-bold text-xs active:scale-95 transition flex items-center gap-1 shadow-sm">
               <span>🎲</span> 隨機抽早餐
             </button>
           </div>
@@ -409,17 +408,29 @@
             <span>🚑</span> 混合技急救包（外食補強）
           </h2>
           <div class="grid grid-cols-3 gap-1.5">
-            <button onclick="selectComboTip('protein')" data-tip="protein" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-orangeMain text-white border-orangeMain shadow-sm">
+            <button type="button" onclick="selectComboTip('protein')" data-tip="protein" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-orangeMain text-white border-orangeMain shadow-sm">
               少蛋白質
             </button>
-            <button onclick="selectComboTip('veggie')" data-tip="veggie" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-stone-50 text-inkMuted border-stone-200">
+            <button type="button" onclick="selectComboTip('veggie')" data-tip="veggie" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-stone-50 text-inkMuted border-stone-200">
               少菜怎麼辦
             </button>
-            <button onclick="selectComboTip('starch')" data-tip="starch" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-stone-50 text-inkMuted border-stone-200">
+            <button type="button" onclick="selectComboTip('starch')" data-tip="starch" class="combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-stone-50 text-inkMuted border-stone-200">
               少澱粉
             </button>
           </div>
           <div id="combo-tip-content" class="bg-mustardSoft/70 border border-amber-200 rounded-2xl p-3.5 text-sm text-stone-800 leading-relaxed font-medium"></div>
+        </div>
+
+        <!-- 其他常備配料提醒 -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-2.5">
+          <h2 class="text-sm font-black text-ink flex items-center gap-1.5">
+            <span>🧂</span> 其他常備配料提醒
+          </h2>
+          <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4 leading-relaxed font-medium">
+            <li><strong class="text-stone-900">黑芝麻粉</strong>：放在冰箱裡。</li>
+            <li><strong class="text-stone-900">白芝麻粒</strong>：可撒在飯麵上增添香氣。</li>
+            <li><strong class="text-stone-900">原味海苔</strong>：或很鹹的海苔拍一拍、適量即可，其他食材盡量維持原味。</li>
+          </ul>
         </div>
 
         <!-- 食材保存與排餐心法 -->
@@ -446,10 +457,10 @@
 
   </div>
 
-  <!-- 核心應用程式邏輯 -->
+  <!-- 核心應用程式邏輯（單一完整區塊，確保所有函式皆已正確定義） -->
   <script>
     // =========================================================================
-    // 1. 核准資料清單（100% 忠實還原使用者筆記）
+    // 1. 核准資料清單
     // =========================================================================
 
     const DEFAULT_TAKEOUTS = [
@@ -458,7 +469,7 @@
         name: '全家',
         items: '健康便當',
         type: 'rice',
-        reminder: '有分上下層的那種，下層白飯很多，可以當餐分給大寶吃，或者分好份量冷凍起來備用。',
+        reminder: '上下層便當下層白飯很多，可當餐分吃或分裝冷凍備用。',
         missing: null
       },
       {
@@ -473,7 +484,7 @@
         id: 'buy_guanxin',
         name: '關新路麵店',
         items: '干絲、燙青菜、青菜豆腐湯、紅燒牛肉麵（需過水）、白飯',
-        type: 'noodle',
+        type: 'other',
         reminder: '點紅燒牛肉麵記得過水。',
         missing: null
       },
@@ -498,7 +509,7 @@
         name: '美美自助餐',
         items: '自助餐菜色',
         type: 'rice',
-        reminder: '位置在愛華火鍋旁邊；便當菜過熱水並確認軟硬度，太硬就直接用鍋子再水煮過。',
+        reminder: '位置在愛華火鍋旁邊；便當菜過熱水並確認軟硬度，太硬再水煮過。',
         missing: null
       },
       {
@@ -514,7 +525,7 @@
         name: '艾薇',
         items: '雞肉或海鮮湯河粉',
         type: 'noodle',
-        reminder: '可分給大寶吃，但少了蔬菜，須搭配混合技回家川燙青菜。',
+        reminder: '【必提醒】可分吃但少了蔬菜，請搭配混合技回家川燙青菜。',
         missing: 'veggie'
       },
       {
@@ -546,50 +557,37 @@
     const TYPE_LABELS = {
       rice: '飯類',
       noodle: '麵類',
-      other: '其他／皆有'
+      other: '其他'
     };
 
-    // 冷凍常備：蛋白質（7項）
     const PROTEINS = [
-      { id: 'inv_shrimp', name: '蝦子', tip: '水滾 6 分鐘，須加些許鹽、剝殼去蝦腸，一次約 3 隻。' },
+      { id: 'inv_shrimp', name: '蝦子', tip: '水滾 6 分鐘、加些許鹽、剝殼去蝦腸，一次約 3 隻。' },
       { id: 'inv_edamame', name: '毛豆', tip: '水滾 6 分鐘。' },
       { id: 'inv_meat', name: '分裝好的肉片', tip: '下鍋煮熟即可。' },
       { id: 'inv_seabass', name: '鱸魚片', tip: '須加些許鹽。' },
-      { id: 'inv_boiled_egg', name: '水煮蛋', tip: '水煮 9 分鐘（全熟），冰冰箱兩天內吃完。' },
-      { id: 'inv_fried_egg', name: 'ＸＸ煎蛋', tip: '平底鍋煎熟。' },
-      { id: 'inv_salmon', name: '鮭魚', tip: '【必提醒】冷凍拿出來連同袋子流水退冰（只退要吃的一塊喔！），丁丁鍋兩面各微波 3 分鐘，無需額外調味。' }
+      { id: 'inv_egg', name: '水煮蛋 / 煎蛋', tip: '水煮蛋：水煮 9 分鐘全熟，冰冰箱兩天內吃完；或做煎蛋。' },
+      { id: 'inv_salmon', name: '鮭魚', tip: '【必提醒】連袋流水退冰（只退要吃的一塊），丁丁鍋兩面各微波 3 分鐘，無需額外調味。' }
     ];
 
-    // 冷凍常備：蔬菜（3項）
     const VEGGIES = [
-      { id: 'inv_edamame', name: '毛豆（菜）', tip: '水滾 6 分鐘。' },
+      { id: 'inv_edamame', name: '毛豆', tip: '水滾 6 分鐘。' },
       { id: 'inv_corn', name: '玉米', tip: '直接微波。' },
       { id: 'inv_carrot', name: '紅蘿蔔切片', tip: '水滾，或加水微波 2 分鐘。' }
     ];
 
-    // 冷凍常備：澱粉（4項）
     const STARCHES = [
-      { id: 'inv_porridge', name: '寶寶粥、燉飯', type: 'rice', tip: '冷凍加熱即可（每次先分裝小塊再冷凍備貨）。' },
-      { id: 'inv_plain_noodle', name: '各種原味麵', type: 'noodle', tip: '火爐下鍋，看包裝決定煮多久，通常可跟其他菜或蛋白質一起煮。【必提醒】煮的時候要顧火，有澱粉容易冒泡泡滾出來。' },
-      { id: 'inv_udon', name: '南僑讚岐烏龍麵', type: 'noodle', tip: '冷凍只要煮 1 分半，也可以微波，寶寶份量一次半包。' },
-      { id: 'inv_frozen_rice', name: '全家上下層便當冷凍白飯', type: 'rice', tip: '下層白飯很多，分好份量冷凍備用。' }
+      { id: 'inv_porridge', name: '寶寶粥 / 燉飯', type: 'rice', tip: '冷凍加熱即可（先分裝小塊冷凍備貨）。' },
+      { id: 'inv_plain_noodle', name: '各種原味麵', type: 'noodle', tip: '火爐下鍋、看包裝時間。【必提醒】煮的時候要顧火，防冒泡泡滾出來。' },
+      { id: 'inv_udon', name: '南僑讚岐烏龍麵', type: 'noodle', tip: '冷凍煮 1 分半或微波，寶寶份量一次半包。' },
+      { id: 'inv_frozen_rice', name: '全家便當下層冷凍白飯', type: 'rice', tip: '下層白飯很多，分裝冷凍備用。' }
     ];
 
-    // 其他常備（3項）
     const EXTRAS = [
-      { id: 'inv_black_sesame', name: '黑芝麻粉（在冰箱）' },
+      { id: 'inv_black_sesame', name: '黑芝麻粉（冰箱）' },
       { id: 'inv_white_sesame', name: '白芝麻粒' },
-      { id: 'inv_seaweed', name: '原味海苔（或很鹹的海苔拍一拍、適量、其他食材盡量原味）' }
+      { id: 'inv_seaweed', name: '原味海苔（或鹹海苔拍一拍適量）' }
     ];
 
-    // 早餐（3項）
-    const BREAKFAST_LIST = [
-      { name: '饅頭、麵包', tip: '可加上花生醬或起司（一般起司）。' },
-      { name: '水煮蛋、煎蛋', tip: '水煮蛋水煮 9 分鐘全熟（冰冰箱兩天內吃完）。' },
-      { name: '阿寶炒麵', tip: '【必提醒】一定要過水（自己帶水、跟店家要盤子），搭配煎餃內餡。' }
-    ];
-
-    // 庫存分區清單
     const INVENTORY_SECTIONS = [
       { key: 'protein', title: '🥩 蛋白質（冷凍常備）', items: PROTEINS },
       { key: 'veggie', title: '🥦 蔬菜（冷凍常備）', items: VEGGIES },
@@ -597,11 +595,16 @@
       { key: 'extra', title: '🧂 其他常備', items: EXTRAS }
     ];
 
-    // 混合技急救包
+    const BREAKFAST_LIST = [
+      { name: '饅頭 / 麵包', tip: '可加上花生醬或一般起司。' },
+      { name: '水煮蛋 / 煎蛋', tip: '水煮蛋水煮 9 分鐘全熟（冰冰箱兩天內吃完）。' },
+      { name: '阿寶炒麵', tip: '【必提醒】一定要過水（自己帶水、跟店家要盤子），搭配煎餃內餡。' }
+    ];
+
     const COMBO_TIPS = {
       protein: {
         title: '少蛋白質怎麼辦？',
-        text: '回家川燙蝦子（水滾 6 分鐘，須加些許鹽、剝殼去蝦腸，一次約 3 隻）。'
+        text: '回家川燙蝦子（水滾 6 分鐘、加些許鹽、剝殼去蝦腸，一次約 3 隻）。'
       },
       veggie: {
         title: '少菜怎麼辦？',
@@ -614,72 +617,770 @@
     };
 
     // =========================================================================
-    // 2. 狀態管理與 localStorage 持久化
+    // 2. 狀態管理與安全 localStorage 讀寫
     // =========================================================================
     const STORAGE_KEY = 'toddler_meal_helper_v2';
 
     let appState = {
-      outOfStock: [],     // 缺貨品項 ID 陣列
-      lastMeal: null,     // { id, title }
-      avoidLast: true,    // 是否避開上次抽過的紀錄
-      customPlaces: [],   // 使用者自訂店家陣列
-      defaultNotes: {}    // 預設店家的使用者補充備註 { placeId: "備註內容" }
+      outOfStock: [],
+      lastMeal: null,
+      avoidLast: true,
+      customPlaces: [],
+      defaultNotes: {}
     };
 
     let dinnerMode = 'all';       // 'all' | 'buy' | 'cook'
-    let avoidFilter = 'none';     // 'none' | 'no-rice' | 'no-noodle'
-    let currentRollResult = null;
-    let confirmDeleteId = null;   // 兩段式刪除確認（不使用 confirm()）
-    let confirmResetStep = false; // 兩段式重置確認（不使用 confirm()）
+    let avoidFilter = 'none';     // 'none' | 'no-noodle' | 'no-rice'
+    let confirmDeleteId = null;
+    let confirmResetStep = false;
+    let editingDefaultNoteId = null;
     let toastTimer = null;
-// ... existing code ... -->
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          appState.outOfStock = Array.isArray(parsed.outOfStock) ? parsed.outOfStock : [];
+          appState.lastMeal = parsed.lastMeal || null;
+          appState.avoidLast = typeof parsed.avoidLast === 'boolean' ? parsed.avoidLast : true;
+          appState.customPlaces = Array.isArray(parsed.customPlaces) ? parsed.customPlaces : [];
+          appState.defaultNotes = (parsed.defaultNotes && typeof parsed.defaultNotes === 'object') ? parsed.defaultNotes : {};
+        }
+      } catch (e) {
+        console.warn('無法讀取 localStorage，使用預設狀態:', e);
+      }
+    }
+
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
-        console.error('寫入儲存資料失敗:', e);
+        console.warn('無法寫入 localStorage（可能處於私密瀏覽或受限 iframe）:', e);
       }
       updateSyncSummary();
     }
 
-    // iframe 安全複製工具（先試 navigator.clipboard，失敗則自動 fallback 至 execCommand）
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const textEl = document.getElementById('toast-text');
+      if (!toast || !textEl) return;
+
+      textEl.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    // 支援手機 Safari 與 iframe 的安全複製工具
     function safeCopyText(text, onSuccess, onFail) {
-      const fallbackCopy = () => {
-        try {
-          const textarea = document.createElement('textarea');
-          textarea.value = text;
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          textarea.style.left = '-9999px';
-          document.body.appendChild(textarea);
-          textarea.focus();
-          textarea.select();
-          textarea.setSelectionRange(0, 999999);
-          const ok = document.execCommand('copy');
-          document.body.removeChild(textarea);
-          if (ok) {
-            if (onSuccess) onSuccess();
-          } else if (onFail) {
-            onFail();
-          }
-        } catch (err) {
-          if (onFail) onFail();
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '0';
+        textarea.style.left = '-9999px';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, 999999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          if (onSuccess) onSuccess();
+          return;
         }
-      };
+      } catch (err) {
+        // fallback below
+      }
 
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(text).then(() => {
           if (onSuccess) onSuccess();
         }).catch(() => {
-          fallbackCopy();
+          if (onFail) onFail();
         });
       } else {
-        fallbackCopy();
+        if (onFail) onFail();
       }
     }
 
     // =========================================================================
-    // 2.5 手機 ↔ 主機 資料同步備份邏輯
+    // 3. 分頁切換
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['dinner', 'places', 'inventory', 'guide'];
+      tabs.forEach((t) => {
+        const sec = document.getElementById('tab-' + t);
+        if (sec) {
+          if (t === tabName) {
+            sec.classList.remove('hidden');
+          } else {
+            sec.classList.add('hidden');
+          }
+        }
+      });
+
+      const navBtns = document.querySelectorAll('.nav-btn');
+      navBtns.forEach((btn) => {
+        const isTarget = btn.getAttribute('data-nav') === tabName;
+        if (isTarget) {
+          btn.className = 'nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-orangeSoft text-orangeMain font-black border border-orangeMain/30 transition active:scale-95 relative';
+        } else {
+          btn.className = 'nav-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-stone-50 text-inkMuted font-bold border border-transparent transition active:scale-95 relative';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. 分頁 1：抽晚餐邏輯
+    // =========================================================================
+    function setDinnerMode(mode) {
+      dinnerMode = mode;
+      const btns = document.querySelectorAll('.mode-btn');
+      btns.forEach((btn) => {
+        if (btn.getAttribute('data-mode') === mode) {
+          btn.className = 'mode-btn py-2.5 rounded-xl text-xs font-bold transition bg-white text-ink shadow-sm';
+        } else {
+          btn.className = 'mode-btn py-2.5 rounded-xl text-xs font-bold transition text-inkMuted';
+        }
+      });
+    }
+
+    function setAvoidFilter(filter) {
+      avoidFilter = filter;
+      const chips = document.querySelectorAll('.avoid-chip');
+      chips.forEach((chip) => {
+        if (chip.getAttribute('data-filter') === filter) {
+          chip.className = 'avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-sageMain text-white border-sageMain shadow-sm';
+        } else {
+          chip.className = 'avoid-chip py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition active:scale-95 bg-stone-50 text-inkMuted border-stone-200';
+        }
+      });
+    }
+
+    function toggleAvoidLast(checked) {
+      appState.avoidLast = Boolean(checked);
+      saveState();
+    }
+
+    function updateLastMealUI() {
+      const display = document.getElementById('last-meal-display');
+      const clearBtn = document.getElementById('btn-clear-last');
+      const chk = document.getElementById('chk-avoid-last');
+      if (chk) chk.checked = appState.avoidLast;
+
+      if (appState.lastMeal && appState.lastMeal.title) {
+        display.textContent = appState.lastMeal.title;
+        clearBtn.classList.remove('hidden');
+      } else {
+        display.textContent = '尚無紀錄';
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function clearLastMeal() {
+      appState.lastMeal = null;
+      saveState();
+      updateLastMealUI();
+      showToast('已清除上次吃過的紀錄');
+    }
+
+    function getAllTakeouts() {
+      const defaults = DEFAULT_TAKEOUTS.map((p) => {
+        const userNote = appState.defaultNotes[p.id] || '';
+        return {
+          ...p,
+          isCustom: false,
+          userNote: userNote
+        };
+      });
+      const customs = appState.customPlaces.map((p) => ({
+        ...p,
+        isCustom: true,
+        userNote: ''
+      }));
+      return [...defaults, ...customs];
+    }
+
+    function isInStock(itemId) {
+      return appState.outOfStock.indexOf(itemId) === -1;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function rollDinner() {
+      const container = document.getElementById('dinner-result-container');
+      let chosenMode = dinnerMode;
+
+      if (chosenMode === 'all') {
+        chosenMode = Math.random() < 0.65 ? 'buy' : 'cook';
+      }
+
+      if (chosenMode === 'buy') {
+        renderTakeoutResult(container);
+      } else {
+        renderCookResult(container);
+      }
+    }
+
+    function renderTakeoutResult(container) {
+      let pool = getAllTakeouts();
+
+      if (avoidFilter === 'no-noodle') {
+        pool = pool.filter((p) => p.type !== 'noodle');
+      } else if (avoidFilter === 'no-rice') {
+        pool = pool.filter((p) => p.type !== 'rice');
+      }
+
+      if (appState.avoidLast && appState.lastMeal && pool.length > 1) {
+        const filtered = pool.filter((p) => p.id !== appState.lastMeal.id);
+        if (filtered.length > 0) pool = filtered;
+      }
+
+      if (pool.length === 0) {
+        container.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 border-2 border-red-200 text-center space-y-2 animate-pop">
+            <p class="text-base font-black text-red-700">😅 沒有符合條件的外食選項</p>
+            <p class="text-xs text-inkMuted">請放寬避開條件，或切換成「只抽自煮」試試看！</p>
+          </div>
+        `;
+        return;
+      }
+
+      const picked = pickRandom(pool);
+      appState.lastMeal = { id: picked.id, title: picked.name };
+      saveState();
+      updateLastMealUI();
+
+      let reminderHtml = '';
+      if (picked.reminder) {
+        reminderHtml += `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-950 leading-relaxed font-bold">
+            ⚠️ ${escapeHtml(picked.reminder)}
+          </div>
+        `;
+      }
+      if (picked.userNote) {
+        reminderHtml += `
+          <div class="bg-sageSoft border border-sageMain/25 rounded-2xl p-3 text-xs text-sageMain leading-relaxed font-bold">
+            📝 補充備註：${escapeHtml(picked.userNote)}
+          </div>
+        `;
+      }
+
+      let comboHtml = '';
+      if (picked.missing && COMBO_TIPS[picked.missing]) {
+        const tip = COMBO_TIPS[picked.missing];
+        comboHtml = `
+          <div class="bg-orangeSoft border border-orangeMain/30 rounded-2xl p-3 text-xs text-orange-950 leading-relaxed">
+            <span class="font-black text-orangeMain">🚑 混合技補強（${escapeHtml(tip.title)}）：</span>
+            <span class="font-medium">${escapeHtml(tip.text)}</span>
+          </div>
+        `;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-orangeMain/30 space-y-3.5 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-orangeSoft text-orangeMain text-xs font-black">🛍️ 用買的（外食）</span>
+            <span class="text-xs font-bold text-inkMuted bg-stone-100 px-2.5 py-1 rounded-full">${escapeHtml(TYPE_LABELS[picked.type] || '其他')}</span>
+          </div>
+
+          <div>
+            <h3 class="text-2xl font-black text-ink">${escapeHtml(picked.name)}</h3>
+            <p class="text-sm text-stone-700 font-bold mt-1.5 leading-relaxed">推薦餐點：${escapeHtml(picked.items)}</p>
+          </div>
+
+          ${reminderHtml}
+          ${comboHtml}
+
+          <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-inkMuted font-medium">已自動記錄為上次吃過</span>
+            <button type="button" onclick="rollDinner()" class="px-4 py-2 rounded-xl bg-stone-100 text-ink font-bold text-xs active:scale-95 transition">
+              🔄 再抽一次
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCookResult(container) {
+      let availStarches = STARCHES.filter((i) => isInStock(i.id));
+      if (avoidFilter === 'no-noodle') {
+        availStarches = availStarches.filter((i) => i.type !== 'noodle');
+      } else if (avoidFilter === 'no-rice') {
+        availStarches = availStarches.filter((i) => i.type !== 'rice');
+      }
+
+      const availProteins = PROTEINS.filter((i) => isInStock(i.id));
+      const availVeggies = VEGGIES.filter((i) => isInStock(i.id));
+
+      if (availStarches.length === 0 || availProteins.length === 0 || availVeggies.length === 0) {
+        const missingCats = [];
+        if (availStarches.length === 0) missingCats.push('澱粉');
+        if (availProteins.length === 0) missingCats.push('蛋白質');
+        if (availVeggies.length === 0) missingCats.push('蔬菜');
+
+        container.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 border-2 border-red-200 text-center space-y-2.5 animate-pop">
+            <p class="text-base font-black text-red-700">📦 冷凍庫存不足（缺少：${missingCats.join('、')}）</p>
+            <p class="text-xs text-inkMuted leading-relaxed">請到「庫存補貨」確認庫存，或放寬避開條件、改抽外食喔！</p>
+            <button type="button" onclick="switchTab('inventory')" class="px-4 py-2 rounded-xl bg-sageMain text-white text-xs font-bold active:scale-95 transition">
+              前往檢查庫存
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const starch = pickRandom(availStarches);
+      const protein = pickRandom(availProteins);
+
+      // 避免蛋白質與蔬菜同時抽到毛豆
+      let veggiePool = availVeggies;
+      if (protein.id === 'inv_edamame' && availVeggies.length > 1) {
+        const nonEdamame = availVeggies.filter((v) => v.id !== 'inv_edamame');
+        if (nonEdamame.length > 0) veggiePool = nonEdamame;
+      }
+      const veggie = pickRandom(veggiePool);
+
+      const comboTitle = `自煮：${starch.name}＋${protein.name}＋${veggie.name}`;
+      appState.lastMeal = { id: 'cook_' + starch.id + '_' + protein.id, title: comboTitle };
+      saveState();
+      updateLastMealUI();
+
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-sageMain/35 space-y-3.5 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-sageSoft text-sageMain text-xs font-black">🍳 用煮的（冷凍常備）</span>
+            <span class="text-xs font-bold text-inkMuted">3 類營養配好囉</span>
+          </div>
+
+          <!-- 通用調味提醒 -->
+          <div class="bg-mustardSoft/80 border border-amber-200 rounded-2xl p-3 text-xs text-amber-950 font-bold">
+            🧂 調味心法：記得加少許鹽巴，也可加半塊蒜泥調味（鮭魚無需額外調味）。
+          </div>
+
+          <!-- 食材清單與做法 -->
+          <div class="space-y-2.5">
+            <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70">
+              <div class="text-xs font-black text-orangeMain">🍚 澱粉：${escapeHtml(starch.name)}</div>
+              <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(starch.tip)}</p>
+            </div>
+            <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70">
+              <div class="text-xs font-black text-sageMain">🥩 蛋白質：${escapeHtml(protein.name)}</div>
+              <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(protein.tip)}</p>
+            </div>
+            <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70">
+              <div class="text-xs font-black text-emerald-700">🥦 蔬菜：${escapeHtml(veggie.name)}</div>
+              <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(veggie.tip)}</p>
+            </div>
+          </div>
+
+          <!-- 庫存防呆提醒 -->
+          <div class="bg-sageSoft border border-sageMain/30 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-sageMain leading-snug">
+              📦 這是最後一份嗎？用完記得去標記缺貨喔！
+            </p>
+            <button type="button" onclick="switchTab('inventory')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-sageMain text-white text-[11px] font-bold active:scale-95 transition">
+              標記缺貨
+            </button>
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button type="button" onclick="rollDinner()" class="px-4 py-2 rounded-xl bg-stone-100 text-ink font-bold text-xs active:scale-95 transition">
+              🔄 換一組搭配
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. 分頁 2：口袋名單（新增、編輯、刪除、預設店家補充備註）
+    // =========================================================================
+    function toggleAddPlaceForm(forceOpen = null) {
+      const form = document.getElementById('place-form');
+      const arrow = document.getElementById('add-form-arrow');
+      const isHidden = form.classList.contains('hidden');
+      const shouldOpen = forceOpen !== null ? forceOpen : isHidden;
+
+      if (shouldOpen) {
+        form.classList.remove('hidden');
+        arrow.textContent = '收合';
+      } else {
+        form.classList.add('hidden');
+        arrow.textContent = '展開';
+      }
+    }
+
+    function cancelEditPlace() {
+      document.getElementById('edit-place-id').value = '';
+      document.getElementById('input-place-name').value = '';
+      document.getElementById('input-place-items').value = '';
+      document.getElementById('input-place-note').value = '';
+      const riceRadio = document.querySelector('input[name="place-type"][value="rice"]');
+      if (riceRadio) riceRadio.checked = true;
+      document.getElementById('form-toggle-title').textContent = '新增親子共食店家／餐點';
+      toggleAddPlaceForm(false);
+    }
+
+    function saveCustomPlace(event) {
+      event.preventDefault();
+      const editId = document.getElementById('edit-place-id').value.trim();
+      const name = document.getElementById('input-place-name').value.trim();
+      const items = document.getElementById('input-place-items').value.trim();
+      const note = document.getElementById('input-place-note').value.trim();
+      const typeRadio = document.querySelector('input[name="place-type"]:checked');
+      const type = typeRadio ? typeRadio.value : 'other';
+
+      if (!name || !items) {
+        showToast('請填寫店家名稱與推薦餐點');
+        return;
+      }
+
+      if (editId) {
+        const idx = appState.customPlaces.findIndex((p) => p.id === editId);
+        if (idx !== -1) {
+          appState.customPlaces[idx] = {
+            ...appState.customPlaces[idx],
+            name,
+            items,
+            type,
+            reminder: note
+          };
+          showToast('✅ 已更新店家資料');
+        }
+      } else {
+        const newPlace = {
+          id: 'custom_' + Date.now(),
+          name,
+          items,
+          type,
+          reminder: note,
+          missing: null
+        };
+        appState.customPlaces.unshift(newPlace);
+        showToast('🎉 已新增店家並加入抽籤池！');
+      }
+
+      saveState();
+      cancelEditPlace();
+      renderPlacesList();
+    }
+
+    function editCustomPlace(id) {
+      const place = appState.customPlaces.find((p) => p.id === id);
+      if (!place) return;
+
+      document.getElementById('edit-place-id').value = place.id;
+      document.getElementById('input-place-name').value = place.name;
+      document.getElementById('input-place-items').value = place.items;
+      document.getElementById('input-place-note').value = place.reminder || '';
+      const radio = document.querySelector(`input[name="place-type"][value="${place.type || 'other'}"]`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('form-toggle-title').textContent = '編輯自訂店家：' + place.name;
+      toggleAddPlaceForm(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteCustomPlace(id) {
+      if (confirmDeleteId !== id) {
+        confirmDeleteId = id;
+        renderPlacesList();
+        return;
+      }
+      appState.customPlaces = appState.customPlaces.filter((p) => p.id !== id);
+      confirmDeleteId = null;
+      saveState();
+      renderPlacesList();
+      showToast('已刪除自訂店家');
+    }
+
+    function startEditDefaultNote(id) {
+      editingDefaultNoteId = id;
+      renderPlacesList();
+    }
+
+    function cancelEditDefaultNote() {
+      editingDefaultNoteId = null;
+      renderPlacesList();
+    }
+
+    function saveDefaultNote(id) {
+      const input = document.getElementById('default-note-input-' + id);
+      if (!input) return;
+      const val = input.value.trim();
+      if (val) {
+        appState.defaultNotes[id] = val;
+      } else {
+        delete appState.defaultNotes[id];
+      }
+      editingDefaultNoteId = null;
+      saveState();
+      renderPlacesList();
+      showToast('📝 已儲存備註');
+    }
+
+    function renderPlacesList() {
+      const container = document.getElementById('places-list-container');
+      const countEl = document.getElementById('total-places-count');
+      const allPlaces = getAllTakeouts();
+      if (countEl) countEl.textContent = allPlaces.length;
+
+      container.innerHTML = allPlaces.map((p) => {
+        const badge = p.isCustom
+          ? '<span class="px-2 py-0.5 rounded-full bg-orangeSoft text-orangeMain text-[10px] font-black">自訂</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-inkMuted text-[10px] font-bold">預設</span>';
+
+        const typeTag = `<span class="px-2 py-0.5 rounded-full bg-sageSoft text-sageMain text-[10px] font-bold">${escapeHtml(TYPE_LABELS[p.type] || '其他')}</span>`;
+
+        const reminderBlock = p.reminder
+          ? `<p class="text-xs text-amber-900 bg-amber-50 border border-amber-200/70 rounded-xl px-2.5 py-1.5 font-medium">⚠️ ${escapeHtml(p.reminder)}</p>`
+          : '';
+
+        let bottomActions = '';
+        if (p.isCustom) {
+          const isConfirming = confirmDeleteId === p.id;
+          bottomActions = `
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+              <button type="button" onclick="editCustomPlace('${p.id}')" class="px-3 py-1.5 rounded-xl bg-stone-100 text-ink text-xs font-bold active:scale-95 transition">
+                ✏️ 編輯
+              </button>
+              <button type="button" onclick="deleteCustomPlace('${p.id}')" class="px-3 py-1.5 rounded-xl ${isConfirming ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700'} text-xs font-bold active:scale-95 transition">
+                ${isConfirming ? '確定刪除？再點一次' : '🗑️ 刪除'}
+              </button>
+            </div>
+          `;
+        } else {
+          if (editingDefaultNoteId === p.id) {
+            bottomActions = `
+              <div class="pt-2 border-t border-stone-100 space-y-2">
+                <input type="text" id="default-note-input-${p.id}" value="${escapeHtml(p.userNote)}" placeholder="輸入補充備註（留空即清除）..." class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs focus:outline-none focus:border-sageMain" />
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="cancelEditDefaultNote()" class="px-3 py-1.5 rounded-xl bg-stone-100 text-inkMuted text-xs font-bold">取消</button>
+                  <button type="button" onclick="saveDefaultNote('${p.id}')" class="px-3 py-1.5 rounded-xl bg-sageMain text-white text-xs font-bold">儲存備註</button>
+                </div>
+              </div>
+            `;
+          } else {
+            const noteDisplay = p.userNote
+              ? `<p class="text-xs text-sageMain bg-sageSoft border border-sageMain/20 rounded-xl px-2.5 py-1.5 font-bold">📝 ${escapeHtml(p.userNote)}</p>`
+              : '';
+            bottomActions = `
+              ${noteDisplay}
+              <div class="flex justify-end pt-1">
+                <button type="button" onclick="startEditDefaultNote('${p.id}')" class="text-xs font-bold text-sageMain bg-sageSoft/70 px-3 py-1.5 rounded-xl active:scale-95 transition">
+                  ${p.userNote ? '✏️ 修改備註' : '＋ 補充備註'}
+                </button>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-base font-black text-ink">${escapeHtml(p.name)}</h3>
+              <div class="flex items-center gap-1 shrink-0">${typeTag}${badge}</div>
+            </div>
+            <p class="text-xs text-stone-700 font-medium leading-relaxed">${escapeHtml(p.items)}</p>
+            ${reminderBlock}
+            ${bottomActions}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. 分頁 3：庫存補貨
+    // =========================================================================
+    function toggleStock(itemId) {
+      const idx = appState.outOfStock.indexOf(itemId);
+      if (idx === -1) {
+        appState.outOfStock.push(itemId);
+      } else {
+        appState.outOfStock.splice(idx, 1);
+      }
+      saveState();
+      renderInventory();
+    }
+
+    function clearAllOutOfStock() {
+      appState.outOfStock = [];
+      saveState();
+      renderInventory();
+      showToast('✅ 已將全部食材標記為有貨！');
+    }
+
+    function getOutOfStockNames() {
+      const seen = {};
+      const names = [];
+      INVENTORY_SECTIONS.forEach((sec) => {
+        sec.items.forEach((item) => {
+          if (!isInStock(item.id) && !seen[item.id]) {
+            seen[item.id] = true;
+            names.push(item.name);
+          }
+        });
+      });
+      return names;
+    }
+
+    function copyRestockList() {
+      const names = getOutOfStockNames();
+      if (names.length === 0) return;
+
+      const textToCopy = '🛒 大寶餐食待補貨清單：\n' + names.map((n) => '- ' + n).join('\n');
+      safeCopyText(
+        textToCopy,
+        () => showToast('📋 已複製補貨清單！可直接貼到 LINE'),
+        () => showToast('複製失敗，請直接截圖清單')
+      );
+    }
+
+    function renderInventory() {
+      const names = getOutOfStockNames();
+      const count = names.length;
+
+      // 更新頂部徽章與導覽列紅點
+      const headerBadge = document.getElementById('header-stock-badge');
+      const headerCount = document.getElementById('header-stock-count');
+      const navDot = document.getElementById('nav-stock-dot');
+
+      if (count > 0) {
+        headerBadge.classList.remove('hidden');
+        headerBadge.classList.add('flex');
+        headerCount.textContent = count;
+        navDot.classList.remove('hidden');
+        navDot.textContent = count;
+      } else {
+        headerBadge.classList.add('hidden');
+        headerBadge.classList.remove('flex');
+        navDot.classList.add('hidden');
+      }
+
+      // 更新待補貨清單摘要
+      const pill = document.getElementById('restock-count-pill');
+      const summary = document.getElementById('restock-summary-list');
+      const btnClear = document.getElementById('btn-clear-restock');
+      const btnCopy = document.getElementById('btn-copy-restock');
+
+      pill.textContent = count + ' 項';
+      if (count === 0) {
+        summary.innerHTML = '目前所有常備食材都有貨喔！👍';
+        btnClear.classList.add('hidden');
+        btnCopy.classList.add('hidden');
+      } else {
+        summary.innerHTML = '<ul class="list-disc pl-4 space-y-1 text-red-700 font-bold text-xs">' +
+          names.map((n) => `<li>${escapeHtml(n)}</li>`).join('') +
+          '</ul>';
+        btnClear.classList.remove('hidden');
+        btnCopy.classList.remove('hidden');
+      }
+
+      // 渲染分區清單
+      const catContainer = document.getElementById('inventory-categories');
+      catContainer.innerHTML = INVENTORY_SECTIONS.map((sec) => {
+        const itemsHtml = sec.items.map((item) => {
+          const inStock = isInStock(item.id);
+          const btnClass = inStock
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-red-50 border-red-300 text-red-700';
+          const statusText = inStock ? '✅ 有貨' : '❌ 缺貨';
+
+          return `
+            <button type="button" onclick="toggleStock('${item.id}')" class="w-full p-3 rounded-2xl border ${btnClass} flex items-center justify-between gap-2 text-left active:scale-[0.98] transition">
+              <div class="min-w-0">
+                <div class="text-sm font-black truncate">${escapeHtml(item.name)}</div>
+                ${item.tip ? `<div class="text-[11px] opacity-80 mt-0.5 line-clamp-2">${escapeHtml(item.tip)}</div>` : ''}
+              </div>
+              <span class="shrink-0 text-xs font-black px-2.5 py-1 rounded-xl bg-white/80">${statusText}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-2.5">
+            <h3 class="text-sm font-black text-ink">${escapeHtml(sec.title)}</h3>
+            <div class="space-y-2">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. 分頁 4：早餐心法
+    // =========================================================================
+    function renderBreakfastList() {
+      const container = document.getElementById('breakfast-full-list');
+      container.innerHTML = BREAKFAST_LIST.map((b) => `
+        <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70">
+          <div class="text-sm font-black text-ink">${escapeHtml(b.name)}</div>
+          <p class="text-xs text-stone-700 mt-1 leading-relaxed">${escapeHtml(b.tip)}</p>
+        </div>
+      `).join('');
+    }
+
+    function rollBreakfast() {
+      const picked = pickRandom(BREAKFAST_LIST);
+      const box = document.getElementById('breakfast-roll-result');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="text-xs font-black text-orangeMain mb-1">🎯 明天早餐就吃這個！</div>
+        <div class="text-lg font-black text-ink">${escapeHtml(picked.name)}</div>
+        <p class="text-xs text-stone-800 font-medium mt-1 leading-relaxed">${escapeHtml(picked.tip)}</p>
+      `;
+    }
+
+    function selectComboTip(key) {
+      const tip = COMBO_TIPS[key];
+      if (!tip) return;
+
+      const tabs = document.querySelectorAll('.combo-tab');
+      tabs.forEach((tab) => {
+        if (tab.getAttribute('data-tip') === key) {
+          tab.className = 'combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-orangeMain text-white border-orangeMain shadow-sm';
+        } else {
+          tab.className = 'combo-tab py-2.5 px-1.5 rounded-2xl text-xs font-bold border transition bg-stone-50 text-inkMuted border-stone-200';
+        }
+      });
+
+      const content = document.getElementById('combo-tip-content');
+      content.innerHTML = `
+        <div class="font-black text-amber-950 mb-1">${escapeHtml(tip.title)}</div>
+        <div>${escapeHtml(tip.text)}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 同步備份面板邏輯
     // =========================================================================
     function toggleSyncPanel(forceOpen = null) {
       const panel = document.getElementById('sync-panel');
@@ -774,9 +1475,9 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast(`💾 已下載 ${filename}`);
+        showToast('💾 已下載 ' + filename);
       } catch (err) {
-        showToast('下載失敗，建議改用「一鍵複製同步碼」');
+        showToast('下載失敗，建議改用「複製同步碼」');
       }
     }
 
@@ -799,7 +1500,7 @@
 
       try {
         const parsed = JSON.parse(rawText.trim());
-        const data = parsed && parsed.app === 'toddler_meal_helper' && parsed.data ? parsed.data : parsed;
+        const data = (parsed && parsed.app === 'toddler_meal_helper' && parsed.data) ? parsed.data : parsed;
 
         const isValid =
           data &&
@@ -810,7 +1511,7 @@
           typeof data.defaultNotes === 'object';
 
         if (!isValid) {
-          showSyncStatus(false, '❌ 格式不正確：這不是「大寶餐食神隊友」的有效同步碼，請確認是否有完整複製喔！');
+          showSyncStatus(false, '❌ 格式不正確：這不是有效的同步碼，請確認有完整複製。');
           return;
         }
 
@@ -903,19 +1604,10 @@
       showSyncStatus(true, '✅ 已重置為初始預設資料。');
       showToast('已恢復為初始資料');
     }
-// ... existing code ... -->
-    function copyRestockList() {
-      const names = getOutOfStockNames();
-      if (names.length === 0) return;
 
-      const textToCopy = `🛒 大寶餐食待補貨清單：\n${names.map(n => `- ${n}`).join('\n')}`;
-      safeCopyText(
-        textToCopy,
-        () => showToast('📋 已複製補貨清單！可直接貼到 LINE'),
-        () => showToast('複製失敗，請手動截圖清單')
-      );
-    }
-// ... existing code ... -->
+    // =========================================================================
+    // 9. 初始化啟動
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       updateSyncSummary();
